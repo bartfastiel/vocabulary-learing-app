@@ -56,6 +56,20 @@
       margin-top: 1rem;
     }
 
+    .btn {
+      background-color: #4dd0e1;
+      color: #000;
+      font-size: 1rem;
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn:hover { background-color: #00bcd4; }
+    .btn:disabled { background-color: #ccc; cursor: not-allowed; }
+
     .option-btn {
       background-color: #ffb347;
       border: none;
@@ -71,13 +85,7 @@
 
     #next-btn {
       margin-top: 1rem;
-      padding: 0.6rem 1.2rem;
-      font-size: 1rem;
-      border: none;
-      border-radius: 6px;
-      background-color: #4dd0e1;
-      cursor: pointer;
-      display: none;
+      visibility: hidden;
     }
 
     img.vocab-image {
@@ -131,7 +139,7 @@
   <div class="question" id="question">Lade Vokabeln...</div>
   <div class="options" id="options"></div>
   <div id="feedback" class="feedback"></div>
-  <button id="next-btn">Nächste Frage</button>
+  <button id="next-btn" class="btn">Nächste Frage</button>
 </div>
 
 <audio id="sound-correct" src="ding.mp3" preload="auto"></audio>
@@ -160,7 +168,9 @@
     return arr.sort(() => Math.random() - 0.5);
   }
 
-  function updatePoints() { pointsDisplay.textContent = points; }
+  function updatePoints() {
+    pointsDisplay.textContent = points;
+  }
 
   function updateStreak(isCorrect) {
     if (isCorrect) {
@@ -193,7 +203,7 @@
 
   function nextQuestion() {
     feedbackDiv.innerHTML = "";
-    nextBtn.style.display = "none";
+    nextBtn.style.visibility = "hidden";
 
     if (currentIndex >= vocabulary.length) {
       alert(`Alle Vokabeln geschafft!\nEndstand: ${points} Punkte`);
@@ -220,7 +230,7 @@
     else if (mode.includes("text"))
       questionDiv.textContent = `Wie heißt „${vocab.de}” auf Englisch?`;
     else if (mode.includes("audio")) {
-      questionDiv.innerHTML = `<p>🔈 Höre das Wort</p><button id="replay-btn">🔁 Anhören</button>`;
+      questionDiv.innerHTML = `<p>🔈 Höre das Wort</p><button id="replay-btn" class="btn">🔁 Anhören</button>`;
       currentAudio = playRandomVoice(vocab.en);
       setTimeout(() => {
         document.getElementById("replay-btn").onclick = () => playRandomVoice(vocab.en);
@@ -233,11 +243,12 @@
       input.autofocus = true;
 
       const btn = document.createElement("button");
-      btn.textContent = "Nächste Frage";
-      btn.className = "option-btn";
+      btn.textContent = "Abschicken";
+      btn.className = "btn";
+      let answered = false;
+
       optionsDiv.append(input, btn);
 
-      // Fokus mit erstem Buchstaben übernehmen
       document.body.addEventListener("keydown", function initType(e) {
         if (!input.disabled && /^[a-zA-Z]$/.test(e.key)) {
           input.focus();
@@ -250,17 +261,23 @@
       });
 
       btn.onclick = () => {
+        if (answered) {
+          currentIndex++;
+          nextQuestion();
+          return;
+        }
+
         const user = input.value.trim().toLowerCase();
         const isCorrect = user === correct;
         input.style.backgroundColor = isCorrect ? "#81c784" : "#e57373";
         (isCorrect ? soundCorrect : soundWrong).play();
-        points += isCorrect ? 1 : -1;
         playRandomVoice(vocab.en);
+        points += isCorrect ? 1 : -1;
         updatePoints();
         updateStreak(isCorrect);
         input.disabled = true;
-        btn.disabled = true;
-        nextBtn.style.display = "inline-block";
+        btn.textContent = "Nächste Frage";
+        answered = true;
       };
     } else {
       options.forEach(opt => {
@@ -271,12 +288,12 @@
           const isCorrect = opt === correct;
           b.classList.add(isCorrect ? "correct" : "wrong");
           (isCorrect ? soundCorrect : soundWrong).play();
-          points += isCorrect ? 1 : -1;
           playRandomVoice(vocab.en);
+          points += isCorrect ? 1 : -1;
           updatePoints();
           updateStreak(isCorrect);
           Array.from(optionsDiv.children).forEach(btn => btn.disabled = true);
-          nextBtn.style.display = "inline-block";
+          nextBtn.style.visibility = "visible";
         };
         optionsDiv.appendChild(b);
       });
