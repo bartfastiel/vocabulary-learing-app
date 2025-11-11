@@ -4,6 +4,7 @@
 // for a given English question.
 
 import "./elements/next-button.js";
+import {playVoice} from "../../core/audio.js";
 
 class VocabAnswerChooseWordGerman extends HTMLElement {
     constructor() {
@@ -78,6 +79,7 @@ class VocabAnswerChooseWordGerman extends HTMLElement {
                 (isCorrect ? this.soundCorrect : this.soundWrong).play();
                 this.updatePoints(isCorrect ? +1 : -1);
                 this.updateStreak(isCorrect);
+                playVoice(this.word.en);
 
                 Array.from(optionsDiv.children).forEach(b => (b.disabled = true));
 

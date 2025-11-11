@@ -91,6 +91,7 @@ class VocabAnswerChooseVoiceEnglish extends HTMLElement {
                 (isCorrect ? this.soundCorrect : this.soundWrong).play();
                 this.updatePoints(isCorrect ? +1 : -1);
                 this.updateStreak(isCorrect);
+                playVoice(this.word.en);
 
                 Array.from(optionsDiv.querySelectorAll("button")).forEach(b => (b.disabled = true));
 

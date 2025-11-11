@@ -7,6 +7,7 @@
 //
 
 import "./elements/next-button.js";
+import {playVoice} from "../../core/audio.js";
 
 class VocabAnswerChooseImage extends HTMLElement {
     constructor() {
@@ -103,6 +104,7 @@ class VocabAnswerChooseImage extends HTMLElement {
                 (isCorrect ? this.soundCorrect : this.soundWrong).play();
                 this.updatePoints(isCorrect ? +1 : -1);
                 this.updateStreak(isCorrect);
+                playVoice(this.word.en);
 
                 // Disable all buttons
                 Array.from(optionsDiv.querySelectorAll("button")).forEach(b => (b.disabled = true));
